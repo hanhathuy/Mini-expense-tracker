@@ -79,8 +79,9 @@
           <label>
             <span data-i18n="amount">Số tiền (VNĐ)</span>
             <input id="amount" name="amount" type="text" inputmode="numeric"
-              pattern="[0-9,]+" placeholder="Ví dụ: 3,000,000"
-              data-i18n-placeholder="amountPlaceholder" required>
+              pattern="-?[0-9,]+" placeholder="Ví dụ: 3,000,000"
+              data-i18n-placeholder="amountPlaceholder" aria-describedby="amount-error" required>
+            <span id="amount-error" class="field-error" role="alert" hidden></span>
           </label>
 
           <label>
@@ -124,6 +125,10 @@
     <section class="panel">
       <div class="history-heading">
         <h2 data-i18n="history">Lịch sử giao dịch</h2>
+        <button id="reset-transactions" class="reset-button" type="button"
+          data-i18n="resetTransactions">
+          Xóa tất cả
+        </button>
       </div>
       <div class="history-filters">
         <label for="search-input">

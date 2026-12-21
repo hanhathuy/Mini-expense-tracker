@@ -292,6 +292,16 @@ label {
   font-weight: 600;
 }
 
+.field-error {
+  color: var(--delete-text);
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.field-error[hidden] {
+  display: none;
+}
+
 input,
 select {
   width: 100%;
@@ -335,6 +345,7 @@ button:focus-visible {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
 }
 
 .history-heading h2 {
@@ -392,6 +403,23 @@ button:focus-visible {
 
 .delete-button {
   color: var(--delete-text);
+  background: var(--delete-bg);
+}
+
+.reset-button {
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--delete-text);
+  border-radius: 8px;
+  color: var(--delete-text);
+  background: transparent;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.reset-button:hover {
   background: var(--delete-bg);
 }
 

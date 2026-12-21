@@ -5,10 +5,12 @@ const LANGUAGE_STORAGE_KEY = "personal-expense-tracker-language";
 const form = document.querySelector("#transaction-form");
 const nameInput = document.querySelector("#name");
 const amountInput = document.querySelector("#amount");
+const amountError = document.querySelector("#amount-error");
 const typeInput = document.querySelector("#type");
 const categoryInput = document.querySelector("#category");
 const dateInput = document.querySelector("#date");
 const list = document.querySelector("#transaction-list");
+const resetTransactionsButton = document.querySelector("#reset-transactions");
 const notice = document.querySelector("#notice");
 const searchInput = document.querySelector("#search-input");
 const typeFilter = document.querySelector("#type-filter");
@@ -104,11 +106,16 @@ const TRANSLATIONS = {
     allCategories: "Tất cả danh mục",
     noTransactions: "Chưa có giao dịch nào.",
     noMatches: "Không tìm thấy giao dịch phù hợp.",
+    resetTransactions: "Xóa tất cả",
+    confirmResetTransactions: "Bạn có chắc muốn xóa toàn bộ giao dịch không? Hành động này không thể hoàn tác.",
     delete: "Xóa",
     deleteTransaction: "Xóa giao dịch {name}",
     invalidDate: "Ngày không hợp lệ. Hãy nhập theo định dạng DD/MM/YYYY.",
-    invalidTransaction: "Vui lòng nhập tên khoản mục và số tiền hợp lệ.",
+    requiredName: "Vui lòng nhập tên khoản mục.",
+    invalidAmount: "Vui lòng nhập số tiền lớn hơn 0.",
     loadTransactionsError: "Không thể đọc dữ liệu đã lưu. Vui lòng kiểm tra bộ nhớ trình duyệt.",
+    corruptTransactions: "Phát hiện dữ liệu giao dịch bị lỗi. Đã sao lưu dữ liệu gốc và giữ lại các giao dịch hợp lệ.",
+    backupTransactionsError: "Không thể sao lưu dữ liệu giao dịch bị lỗi. Các giao dịch hợp lệ vẫn được tải.",
     saveTransactionsError: "Không thể lưu dữ liệu. Hãy kiểm tra dung lượng hoặc quyền lưu trữ của trình duyệt.",
     loadThemeError: "Không thể tải tùy chọn giao diện đã lưu.",
     saveThemeError: "Không thể lưu tùy chọn giao diện trên trình duyệt này.",
@@ -166,11 +173,16 @@ const TRANSLATIONS = {
     allCategories: "All categories",
     noTransactions: "No transactions yet.",
     noMatches: "No matching transactions found.",
+    resetTransactions: "Reset all",
+    confirmResetTransactions: "Are you sure you want to delete all transactions? This action cannot be undone.",
     delete: "Delete",
     deleteTransaction: "Delete transaction: {name}",
     invalidDate: "Invalid date. Please use the DD/MM/YYYY format.",
-    invalidTransaction: "Enter a valid item name and amount.",
+    requiredName: "Enter an item name.",
+    invalidAmount: "Enter an amount greater than zero.",
     loadTransactionsError: "Could not read saved data. Check your browser storage.",
+    corruptTransactions: "Corrupted transaction data was found. The original data was backed up, and valid transactions were kept.",
+    backupTransactionsError: "Could not back up corrupted transaction data. Valid transactions were still loaded.",
     saveTransactionsError: "Could not save data. Check available storage or browser permissions.",
     loadThemeError: "Could not load the saved theme preference.",
     saveThemeError: "Could not save the theme preference in this browser.",
@@ -238,6 +250,7 @@ const centerTotalPlugin = {
 };
 
 let activeNoticeKey = "";
+let activeAmountErrorKey = "";
 
 function showNotice(messageKey) {
   activeNoticeKey = messageKey;
@@ -245,12 +258,21 @@ function showNotice(messageKey) {
   notice.hidden = !messageKey;
 }
 
+function showAmountError(messageKey) {
+  activeAmountErrorKey = messageKey;
+  amountError.textContent = t(messageKey);
+  amountError.hidden = !messageKey;
+  amountInput.setAttribute("aria-invalid", String(Boolean(messageKey)));
+}
+
 function formatAmountInput() {
   const value = amountInput.value;
   const cursorPosition = amountInput.selectionStart ?? value.length;
   const digitsBeforeCursor = value.slice(0, cursorPosition).replace(/\D/g, "").length;
+  const negativeSignBeforeCursor = value.slice(0, cursorPosition).includes("-");
   const digits = value.replace(/\D/g, "");
-  const formatted = digits.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  const formattedDigits = digits.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  const formatted = `${value.trimStart().startsWith("-") ? "-" : ""}${formattedDigits}`;
 
   amountInput.value = formatted;
 
@@ -260,6 +282,7 @@ function formatAmountInput() {
     if (/\d/.test(formatted[nextCursorPosition])) digitsSeen++;
     nextCursorPosition++;
   }
+  if (negativeSignBeforeCursor && nextCursorPosition === 0) nextCursorPosition = 1;
   amountInput.setSelectionRange(nextCursorPosition, nextCursorPosition);
 }
 
@@ -310,12 +333,36 @@ function parseDateInput(value) {
 }
 
 function loadTransactions() {
+  let saved;
   try {
-    const saved = localStorage.getItem(STORAGE_KEY);
+    saved = localStorage.getItem(STORAGE_KEY);
     if (saved === null) return [];
+  } catch (error) {
+    console.error("Không thể đọc dữ liệu giao dịch:", error);
+    showNotice("loadTransactionsError");
+    return [];
+  }
 
-    const parsed = JSON.parse(saved);
-    const valid = Array.isArray(parsed) && parsed.every((item) =>
+  let parsed;
+  try {
+    parsed = JSON.parse(saved);
+  } catch (error) {
+    console.error("Dữ liệu giao dịch không phải JSON hợp lệ:", error);
+    showNotice(
+      backupCorruptTransactions(saved) ? "corruptTransactions" : "backupTransactionsError"
+    );
+    return [];
+  }
+
+  if (!Array.isArray(parsed)) {
+    console.error("Dữ liệu giao dịch không phải một danh sách.");
+    showNotice(
+      backupCorruptTransactions(saved) ? "corruptTransactions" : "backupTransactionsError"
+    );
+    return [];
+  }
+
+  const validTransactions = parsed.filter((item) =>
       item &&
       typeof item.id === "string" &&
       typeof item.name === "string" &&
@@ -323,19 +370,43 @@ function loadTransactions() {
       item.amount > 0 &&
       (item.type === "income" || item.type === "expense") &&
       typeof item.date === "string"
-    );
+  );
 
-    if (!valid) throw new Error("Dữ liệu giao dịch không hợp lệ.");
-    return parsed.map((item) => ({
+  if (validTransactions.length !== parsed.length) {
+    if (backupCorruptTransactions(saved)) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(validTransactions));
+        showNotice("corruptTransactions");
+      } catch (error) {
+        console.error("Không thể lưu danh sách giao dịch đã làm sạch:", error);
+        showNotice("saveTransactionsError");
+      }
+    } else {
+      showNotice("backupTransactionsError");
+    }
+  }
+
+  return validTransactions.map((item) => ({
       ...item,
       category: CATEGORY_LABELS[item.category]
         ? item.category
         : item.type === "income" ? "income_other" : "expense_other",
     }));
+}
+
+function backupCorruptTransactions(rawData) {
+  try {
+    let timestamp = Date.now();
+    let backupKey = `${STORAGE_KEY}_backup_${timestamp}`;
+    while (localStorage.getItem(backupKey) !== null) {
+      timestamp++;
+      backupKey = `${STORAGE_KEY}_backup_${timestamp}`;
+    }
+    localStorage.setItem(backupKey, rawData);
+    return true;
   } catch (error) {
-    console.error("Không thể tải dữ liệu giao dịch:", error);
-    showNotice("loadTransactionsError");
-    return [];
+    console.error("Không thể sao lưu dữ liệu giao dịch bị lỗi:", error);
+    return false;
   }
 }
 
@@ -659,6 +730,7 @@ function applyLanguage(language) {
     element.setAttribute("aria-label", t(element.dataset.i18nAria));
   });
 
+  if (activeAmountErrorKey) showAmountError(activeAmountErrorKey);
   applyTheme(document.documentElement.dataset.theme === "dark" ? "dark" : "light");
   populateTransactionCategories();
   updateCategoryFilter();
@@ -695,7 +767,12 @@ function renderTransactions() {
     return;
   }
 
-  const sorted = [...filtered].sort((a, b) => b.date.localeCompare(a.date));
+  const sorted = filtered
+    .map((transaction, index) => ({ transaction, index }))
+    .sort((a, b) =>
+      b.transaction.date.localeCompare(a.transaction.date) || b.index - a.index
+    )
+    .map(({ transaction }) => transaction);
 
   for (const transaction of sorted) {
     const row = document.createElement("article");
@@ -765,11 +842,19 @@ form.addEventListener("submit", (event) => {
     date: transactionDate,
   };
 
-  if (!transaction.name || !Number.isSafeInteger(transaction.amount) || transaction.amount <= 0) {
-    showNotice("invalidTransaction");
+  if (!transaction.name) {
+    nameInput.setCustomValidity(t("requiredName"));
+    nameInput.reportValidity();
     return;
   }
 
+  if (!Number.isSafeInteger(transaction.amount) || transaction.amount <= 0) {
+    showAmountError("invalidAmount");
+    amountInput.focus();
+    return;
+  }
+
+  showAmountError("");
   const nextTransactions = [...transactions, transaction];
   if (!saveTransactions(nextTransactions)) return;
 
@@ -781,7 +866,12 @@ form.addEventListener("submit", (event) => {
   nameInput.focus();
 });
 
-amountInput.addEventListener("input", formatAmountInput);
+amountInput.addEventListener("input", () => {
+  formatAmountInput();
+  const amount = Number(amountInput.value.replace(/,/g, ""));
+  if (Number.isSafeInteger(amount) && amount > 0) showAmountError("");
+});
+nameInput.addEventListener("input", () => nameInput.setCustomValidity(""));
 dateInput.addEventListener("input", () => {
   dateInput.setCustomValidity("");
   formatDateInput();
@@ -796,6 +886,26 @@ list.addEventListener("click", (event) => {
   if (!saveTransactions(nextTransactions)) return;
 
   transactions = nextTransactions;
+  render();
+});
+
+resetTransactionsButton.addEventListener("click", () => {
+  if (transactions.length === 0 || !window.confirm(t("confirmResetTransactions"))) return;
+  if (!saveTransactions([])) return;
+
+  transactions = [];
+  searchInput.value = "";
+  typeFilter.value = "all";
+  categoryFilter.value = "all";
+  updateCategoryFilter();
+  render();
+});
+
+window.addEventListener("storage", (event) => {
+  if (event.key !== STORAGE_KEY && event.key !== null) return;
+
+  transactions = loadTransactions();
+  updateCategoryFilter();
   render();
 });
 
