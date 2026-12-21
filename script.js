@@ -1,5 +1,6 @@
 const STORAGE_KEY = "personal-expense-tracker-transactions";
 const THEME_STORAGE_KEY = "personal-expense-tracker-theme";
+const LANGUAGE_STORAGE_KEY = "personal-expense-tracker-language";
 
 const form = document.querySelector("#transaction-form");
 const nameInput = document.querySelector("#name");
@@ -15,6 +16,7 @@ const categoryFilter = document.querySelector("#category-filter");
 const themeToggle = document.querySelector("#theme-toggle");
 const themeIcon = document.querySelector("#theme-icon");
 const themeLabel = document.querySelector("#theme-label");
+const languageSelect = document.querySelector("#language-select");
 const chartNotice = document.querySelector("#chart-notice");
 const chartCanvas = document.querySelector("#expense-chart");
 const chartVisual = document.querySelector("#chart-visual");
@@ -44,10 +46,10 @@ const INCOME_CATEGORIES = [
 ];
 
 const LEGACY_CATEGORIES = {
-  food: "Ăn uống",
-  transport: "Di chuyển",
-  education: "Học tập",
-  other: "Khác",
+  food: "legacyFood",
+  transport: "legacyTransport",
+  education: "legacyEducation",
+  other: "other",
 };
 
 const LEGACY_EXPENSE_CATEGORY_MAP = {
@@ -63,11 +65,153 @@ const CATEGORY_LABELS = Object.fromEntries([
   ...Object.entries(LEGACY_CATEGORIES).map(([id, label]) => ({ id, label })),
 ].map(({ id, label }) => [id, label]));
 
-const moneyFormatter = new Intl.NumberFormat("vi-VN", {
+const TRANSLATIONS = {
+  vi: {
+    pageTitle: "Quản lý chi tiêu cá nhân",
+    eyebrow: "Tài chính cá nhân",
+    appTitle: "Quản lý chi tiêu",
+    subtitle: "Theo dõi thu nhập và chi tiêu của bạn.",
+    languageLabel: "Ngôn ngữ",
+    totalIncome: "Tổng Thu",
+    totalExpense: "Tổng Chi",
+    balance: "Số dư hiện tại",
+    summaryLabel: "Tổng quan tài chính",
+    chartTitle: "Tỷ lệ chi tiêu theo danh mục",
+    chartDescription: "Biểu đồ chỉ tính các giao dịch Chi.",
+    chartAria: "Biểu đồ tròn tỷ lệ chi tiêu theo danh mục",
+    chartLegendAria: "Chú thích biểu đồ",
+    chartEmpty: "Chưa có khoản chi để thống kê.",
+    chartLoadError: "Không tải được thư viện biểu đồ. Hãy kiểm tra kết nối Internet và thử tải lại trang.",
+    centerTotal: "Tổng chi",
+    other: "Khác",
+    addTransaction: "Thêm giao dịch",
+    itemName: "Tên khoản mục",
+    namePlaceholder: "Ví dụ: Ăn trưa",
+    amount: "Số tiền (VNĐ)",
+    amountPlaceholder: "Ví dụ: 3,000,000",
+    transactionType: "Loại giao dịch",
+    expense: "Chi",
+    income: "Thu",
+    category: "Danh mục",
+    date: "Ngày",
+    datePlaceholder: "DD/MM/YYYY",
+    history: "Lịch sử giao dịch",
+    searchByName: "Tìm theo tên",
+    searchPlaceholder: "Nhập tên khoản mục",
+    filterByType: "Lọc theo loại",
+    filterByCategory: "Lọc theo danh mục",
+    all: "Tất cả",
+    allCategories: "Tất cả danh mục",
+    noTransactions: "Chưa có giao dịch nào.",
+    noMatches: "Không tìm thấy giao dịch phù hợp.",
+    delete: "Xóa",
+    deleteTransaction: "Xóa giao dịch {name}",
+    invalidDate: "Ngày không hợp lệ. Hãy nhập theo định dạng DD/MM/YYYY.",
+    invalidTransaction: "Vui lòng nhập tên khoản mục và số tiền hợp lệ.",
+    loadTransactionsError: "Không thể đọc dữ liệu đã lưu. Vui lòng kiểm tra bộ nhớ trình duyệt.",
+    saveTransactionsError: "Không thể lưu dữ liệu. Hãy kiểm tra dung lượng hoặc quyền lưu trữ của trình duyệt.",
+    loadThemeError: "Không thể tải tùy chọn giao diện đã lưu.",
+    saveThemeError: "Không thể lưu tùy chọn giao diện trên trình duyệt này.",
+    loadLanguageError: "Không thể tải tùy chọn ngôn ngữ đã lưu.",
+    saveLanguageError: "Không thể lưu tùy chọn ngôn ngữ trên trình duyệt này.",
+    switchToLight: "Chuyển sang giao diện sáng",
+    switchToDark: "Chuyển sang giao diện tối",
+    lightTheme: "Giao diện sáng",
+    darkTheme: "Giao diện tối",
+    legacyFood: "Ăn uống",
+    legacyTransport: "Di chuyển",
+    legacyEducation: "Học tập",
+    expenseCategories: [
+      "Ăn uống", "Di chuyển / Xăng xe", "Mua sắm", "Học tập / Sách vở",
+      "Giải trí / Du lịch", "Sức khỏe / Y tế", "Quà tặng", "Đầu tư",
+      "Tiết kiệm", "Chi phí khác",
+    ],
+    incomeCategories: ["Lương", "Thưởng", "Được tặng / Lì xì", "Thu nhập khác"],
+  },
+  en: {
+    pageTitle: "Personal Expense Tracker",
+    eyebrow: "Personal Finance",
+    appTitle: "Expense Tracker",
+    subtitle: "Keep track of your income and expenses.",
+    languageLabel: "Language",
+    totalIncome: "Total income",
+    totalExpense: "Total expenses",
+    balance: "Current balance",
+    summaryLabel: "Financial summary",
+    chartTitle: "Expenses by category",
+    chartDescription: "This chart includes expenses only.",
+    chartAria: "Doughnut chart of expenses by category",
+    chartLegendAria: "Chart legend",
+    chartEmpty: "No expenses to display yet.",
+    chartLoadError: "Could not load the chart library. Check your internet connection and reload the page.",
+    centerTotal: "Total expenses",
+    other: "Other",
+    addTransaction: "Add transaction",
+    itemName: "Item name",
+    namePlaceholder: "e.g. Lunch",
+    amount: "Amount (VND)",
+    amountPlaceholder: "e.g. 3,000,000",
+    transactionType: "Transaction type",
+    expense: "Expense",
+    income: "Income",
+    category: "Category",
+    date: "Date",
+    datePlaceholder: "DD/MM/YYYY",
+    history: "Transaction history",
+    searchByName: "Search by name",
+    searchPlaceholder: "Enter an item name",
+    filterByType: "Filter by type",
+    filterByCategory: "Filter by category",
+    all: "All",
+    allCategories: "All categories",
+    noTransactions: "No transactions yet.",
+    noMatches: "No matching transactions found.",
+    delete: "Delete",
+    deleteTransaction: "Delete transaction: {name}",
+    invalidDate: "Invalid date. Please use the DD/MM/YYYY format.",
+    invalidTransaction: "Enter a valid item name and amount.",
+    loadTransactionsError: "Could not read saved data. Check your browser storage.",
+    saveTransactionsError: "Could not save data. Check available storage or browser permissions.",
+    loadThemeError: "Could not load the saved theme preference.",
+    saveThemeError: "Could not save the theme preference in this browser.",
+    loadLanguageError: "Could not load the saved language preference.",
+    saveLanguageError: "Could not save the language preference in this browser.",
+    switchToLight: "Switch to light theme",
+    switchToDark: "Switch to dark theme",
+    lightTheme: "Light theme",
+    darkTheme: "Dark theme",
+    legacyFood: "Food",
+    legacyTransport: "Transportation",
+    legacyEducation: "Education",
+    expenseCategories: [
+      "Food & dining", "Transportation / fuel", "Shopping", "Education / books",
+      "Entertainment / travel", "Health / medical", "Gifts", "Investments",
+      "Savings", "Other expenses",
+    ],
+    incomeCategories: ["Salary", "Bonus", "Gifts / lucky money", "Other income"],
+  },
+};
+
+let currentLanguage = "vi";
+let moneyFormatter = new Intl.NumberFormat("vi-VN", {
   style: "currency",
   currency: "VND",
   maximumFractionDigits: 0,
 });
+
+function t(key) {
+  return TRANSLATIONS[currentLanguage][key] || key;
+}
+
+function translateCategory(categoryId) {
+  const expenseIndex = EXPENSE_CATEGORIES.findIndex((category) => category.id === categoryId);
+  if (expenseIndex >= 0) return TRANSLATIONS[currentLanguage].expenseCategories[expenseIndex];
+
+  const incomeIndex = INCOME_CATEGORIES.findIndex((category) => category.id === categoryId);
+  if (incomeIndex >= 0) return TRANSLATIONS[currentLanguage].incomeCategories[incomeIndex];
+
+  return t(LEGACY_CATEGORIES[categoryId] || "other");
+}
 
 const centerTotalPlugin = {
   id: "centerTotal",
@@ -85,7 +229,7 @@ const centerTotalPlugin = {
     ctx.textBaseline = "middle";
     ctx.fillStyle = getThemeValue("--text-muted");
     ctx.font = "500 12px system-ui, sans-serif";
-    ctx.fillText("Tổng chi", centerX, centerY - 14, maxWidth);
+    ctx.fillText(t("centerTotal"), centerX, centerY - 14, maxWidth);
     ctx.fillStyle = getThemeValue("--text");
     ctx.font = "700 18px system-ui, sans-serif";
     ctx.fillText(formattedTotal, centerX, centerY + 13, maxWidth);
@@ -93,9 +237,12 @@ const centerTotalPlugin = {
   },
 };
 
-function showNotice(message) {
-  notice.textContent = message;
-  notice.hidden = !message;
+let activeNoticeKey = "";
+
+function showNotice(messageKey) {
+  activeNoticeKey = messageKey;
+  notice.textContent = messageKey ? t(messageKey) : "";
+  notice.hidden = !messageKey;
 }
 
 function formatAmountInput() {
@@ -187,7 +334,7 @@ function loadTransactions() {
     }));
   } catch (error) {
     console.error("Không thể tải dữ liệu giao dịch:", error);
-    showNotice("Không thể đọc dữ liệu đã lưu. Vui lòng kiểm tra bộ nhớ trình duyệt.");
+    showNotice("loadTransactionsError");
     return [];
   }
 }
@@ -199,7 +346,7 @@ function saveTransactions(nextTransactions) {
     return true;
   } catch (error) {
     console.error("Không thể lưu dữ liệu giao dịch:", error);
-    showNotice("Không thể lưu dữ liệu. Hãy kiểm tra dung lượng hoặc quyền lưu trữ của trình duyệt.");
+    showNotice("saveTransactionsError");
     return false;
   }
 }
@@ -220,7 +367,7 @@ function renderSummary() {
 
 function renderExpenseChart() {
   if (typeof Chart === "undefined") {
-    chartNotice.textContent = "Không tải được thư viện biểu đồ. Hãy kiểm tra kết nối Internet và thử tải lại trang.";
+    chartNotice.textContent = t("chartLoadError");
     chartNotice.hidden = false;
     chartVisual.hidden = true;
     chartLegend.hidden = true;
@@ -256,7 +403,7 @@ function renderExpenseChart() {
       })),
       {
         id: "chart_other",
-        label: "Khác",
+        label: t("other"),
         amount: expenses.slice(4).reduce((sum, category) => sum + category.amount, 0),
         color: CHART_COLORS[4],
       },
@@ -280,7 +427,7 @@ function renderExpenseChart() {
 
     const label = document.createElement("span");
     label.className = "legend-label";
-    label.textContent = item.label;
+    label.textContent = item.id === "chart_other" ? t("other") : translateCategory(item.id);
 
     const detail = document.createElement("span");
     detail.className = "legend-detail";
@@ -292,7 +439,7 @@ function renderExpenseChart() {
   }
 
   const data = {
-    labels: chartItems.map((item) => item.label),
+    labels: chartItems.map((item) => item.id === "chart_other" ? t("other") : translateCategory(item.id)),
     datasets: [{
       data: chartItems.map((item) => item.amount),
       backgroundColor: chartItems.map((item) => item.color),
@@ -354,7 +501,9 @@ function getExpenseCategoryId(transaction) {
 }
 
 function getCategoryLabel(categoryId) {
-  return CATEGORY_LABELS[categoryId] || "Khác";
+  return CATEGORY_LABELS[categoryId]
+    ? translateCategory(categoryId)
+    : t("other");
 }
 
 function getTransactionCategoryLabel(transaction) {
@@ -382,7 +531,9 @@ function populateTransactionCategories() {
   for (const category of categoriesForType) {
     const option = document.createElement("option");
     option.value = category.id;
-    option.textContent = category.label;
+    option.textContent = category.id.startsWith("legacy-")
+      ? category.label
+      : translateCategory(category.id);
     categoryInput.append(option);
   }
 
@@ -398,16 +549,16 @@ function updateCategoryFilter() {
   const selectedType = typeFilter.value;
   const groups = selectedType === "all"
     ? [
-      { type: "expense", label: "Chi", categories: EXPENSE_CATEGORIES },
-      { type: "income", label: "Thu", categories: INCOME_CATEGORIES },
+      { type: "expense",       label: t("expense"), categories: EXPENSE_CATEGORIES },
+      { type: "income",       label: t("income"), categories: INCOME_CATEGORIES },
     ]
     : [{
       type: selectedType,
-      label: selectedType === "income" ? "Thu" : "Chi",
+      label: selectedType === "income" ? t("income") : t("expense"),
       categories: selectedType === "income" ? INCOME_CATEGORIES : EXPENSE_CATEGORIES,
     }];
 
-  categoryFilter.replaceChildren(new Option("Tất cả danh mục", "all"));
+  categoryFilter.replaceChildren(new Option(t("allCategories"), "all"));
 
   for (const group of groups) {
     const legacyOptions = group.type === "income"
@@ -417,7 +568,7 @@ function updateCategoryFilter() {
           .map((item) => item.category)
       )].map((id) => ({
         id: `legacy-income-${id}`,
-        label: LEGACY_CATEGORIES[id],
+        label: t(LEGACY_CATEGORIES[id]),
       }))
       : [];
 
@@ -426,7 +577,9 @@ function updateCategoryFilter() {
     for (const category of [...group.categories, ...legacyOptions]) {
       const option = document.createElement("option");
       option.value = category.id;
-      option.textContent = category.label;
+      option.textContent = category.id.startsWith("legacy-")
+        ? category.label
+        : translateCategory(category.id);
       optionGroup.append(option);
     }
     categoryFilter.append(optionGroup);
@@ -458,10 +611,10 @@ function applyTheme(theme) {
   themeToggle.setAttribute("aria-pressed", String(isDark));
   themeToggle.setAttribute(
     "aria-label",
-    isDark ? "Chuyển sang giao diện sáng" : "Chuyển sang giao diện tối"
+    isDark ? t("switchToLight") : t("switchToDark")
   );
   themeIcon.textContent = isDark ? "☀️" : "🌙";
-  themeLabel.textContent = isDark ? "Giao diện sáng" : "Giao diện tối";
+  themeLabel.textContent = isDark ? t("lightTheme") : t("darkTheme");
   document.querySelector('meta[name="theme-color"]').content = isDark ? "#111827" : "#f5f7fb";
   updateChartTheme();
 }
@@ -471,9 +624,46 @@ function loadTheme() {
     return localStorage.getItem(THEME_STORAGE_KEY) === "dark" ? "dark" : "light";
   } catch (error) {
     console.error("Không thể tải tùy chọn giao diện:", error);
-    showNotice("Không thể tải tùy chọn giao diện đã lưu.");
+    showNotice("loadThemeError");
     return "light";
   }
+}
+
+function loadLanguage() {
+  try {
+    return localStorage.getItem(LANGUAGE_STORAGE_KEY) === "en" ? "en" : "vi";
+  } catch (error) {
+    console.error("Could not load language preference:", error);
+    showNotice("loadLanguageError");
+    return "vi";
+  }
+}
+
+function applyLanguage(language) {
+  currentLanguage = language === "en" ? "en" : "vi";
+  document.documentElement.lang = currentLanguage;
+  languageSelect.value = currentLanguage;
+  moneyFormatter = new Intl.NumberFormat(currentLanguage === "en" ? "en-US" : "vi-VN", {
+    style: "currency",
+    currency: "VND",
+    maximumFractionDigits: 0,
+  });
+
+  document.querySelectorAll("[data-i18n]").forEach((element) => {
+    element.textContent = t(element.dataset.i18n);
+  });
+  document.querySelectorAll("[data-i18n-placeholder]").forEach((element) => {
+    element.placeholder = t(element.dataset.i18nPlaceholder);
+  });
+  document.querySelectorAll("[data-i18n-aria]").forEach((element) => {
+    element.setAttribute("aria-label", t(element.dataset.i18nAria));
+  });
+
+  applyTheme(document.documentElement.dataset.theme === "dark" ? "dark" : "light");
+  populateTransactionCategories();
+  updateCategoryFilter();
+  if (activeNoticeKey) showNotice(activeNoticeKey);
+  render();
 }
 
 function renderTransactions() {
@@ -482,16 +672,16 @@ function renderTransactions() {
   if (transactions.length === 0) {
     const empty = document.createElement("p");
     empty.className = "empty-state";
-    empty.textContent = "Chưa có giao dịch nào.";
+    empty.textContent = t("noTransactions");
     list.append(empty);
     return;
   }
 
-  const searchTerm = searchInput.value.trim().toLocaleLowerCase("vi");
+  const searchTerm = searchInput.value.trim().toLocaleLowerCase(currentLanguage);
   const selectedType = typeFilter.value;
   const selectedCategory = categoryFilter.value;
   const filtered = transactions.filter((item) =>
-    item.name.toLocaleLowerCase("vi").includes(searchTerm) &&
+    item.name.toLocaleLowerCase(currentLanguage).includes(searchTerm) &&
     (selectedType === "all" || item.type === selectedType) &&
     (selectedCategory === "all" ||
       getTransactionFilterCategoryId(item) === selectedCategory)
@@ -500,7 +690,7 @@ function renderTransactions() {
   if (filtered.length === 0) {
     const empty = document.createElement("p");
     empty.className = "empty-state";
-    empty.textContent = "Không tìm thấy giao dịch phù hợp.";
+    empty.textContent = t("noMatches");
     list.append(empty);
     return;
   }
@@ -529,8 +719,11 @@ function renderTransactions() {
     const deleteButton = document.createElement("button");
     deleteButton.className = "delete-button";
     deleteButton.type = "button";
-    deleteButton.textContent = "Xóa";
-    deleteButton.setAttribute("aria-label", `Xóa giao dịch ${transaction.name}`);
+    deleteButton.textContent = t("delete");
+    deleteButton.setAttribute(
+      "aria-label",
+      t("deleteTransaction").replace("{name}", transaction.name)
+    );
     deleteButton.dataset.id = transaction.id;
 
     row.append(details, amount, deleteButton);
@@ -558,7 +751,7 @@ form.addEventListener("submit", (event) => {
 
   const transactionDate = parseDateInput(dateInput.value);
   if (!transactionDate) {
-    dateInput.setCustomValidity("Ngày không hợp lệ. Hãy nhập theo định dạng DD/MM/YYYY.");
+    dateInput.setCustomValidity(t("invalidDate"));
     dateInput.reportValidity();
     return;
   }
@@ -573,7 +766,7 @@ form.addEventListener("submit", (event) => {
   };
 
   if (!transaction.name || !Number.isSafeInteger(transaction.amount) || transaction.amount <= 0) {
-    showNotice("Vui lòng nhập tên khoản mục và số tiền hợp lệ.");
+    showNotice("invalidTransaction");
     return;
   }
 
@@ -621,7 +814,19 @@ themeToggle.addEventListener("click", () => {
     localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
   } catch (error) {
     console.error("Không thể lưu tùy chọn giao diện:", error);
-    showNotice("Không thể lưu tùy chọn giao diện trên trình duyệt này.");
+    showNotice("saveThemeError");
+  }
+});
+
+languageSelect.addEventListener("change", () => {
+  const nextLanguage = languageSelect.value;
+  applyLanguage(nextLanguage);
+
+  try {
+    localStorage.setItem(LANGUAGE_STORAGE_KEY, nextLanguage);
+  } catch (error) {
+    console.error("Could not save language preference:", error);
+    showNotice("saveLanguageError");
   }
 });
 
@@ -633,8 +838,10 @@ function getLocalDate() {
 
 let transactions = loadTransactions();
 let expenseChart = null;
+currentLanguage = loadLanguage();
 populateTransactionCategories();
 updateCategoryFilter();
 applyTheme(loadTheme());
+applyLanguage(currentLanguage);
 dateInput.value = formatISODate(getLocalDate());
 render();

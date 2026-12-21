@@ -71,6 +71,23 @@ body {
   min-width: 0;
 }
 
+.header-actions {
+  display: flex;
+  flex: none;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.language-control {
+  gap: 5px;
+  font-size: 0.75rem;
+}
+
+.language-control select {
+  min-height: 42px;
+  padding: 8px 30px 8px 10px;
+}
+
 .theme-toggle {
   display: inline-flex;
   flex: none;
@@ -78,7 +95,7 @@ body {
   justify-content: center;
   gap: 8px;
   min-height: 42px;
-  margin-top: 4px;
+  margin-top: 0;
   padding: 9px 14px;
   border: 1px solid var(--border);
   border-radius: 10px;
@@ -403,6 +420,21 @@ button:focus-visible {
   .page-header {
     gap: 12px;
     margin-bottom: 20px;
+  }
+
+  .header-actions {
+    gap: 8px;
+  }
+
+  .language-control select {
+    min-height: 44px;
+    max-width: 112px;
+    padding-right: 24px;
+    font-size: 0.85rem;
+  }
+
+  .language-control > span {
+    display: none;
   }
 
   h1 {

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#f5f7fb">
-  <title>Quản lý chi tiêu cá nhân</title>
+  <title data-i18n="pageTitle">Quản lý chi tiêu cá nhân</title>
   <link rel="stylesheet" href="style.css">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="script.js" defer></script>
@@ -13,72 +13,86 @@
   <main class="container">
     <header class="page-header">
       <div class="header-copy">
-        <p class="eyebrow">Tài chính cá nhân</p>
-        <h1>Quản lý chi tiêu</h1>
-        <p class="subtitle">Theo dõi thu nhập và chi tiêu của bạn.</p>
+        <p class="eyebrow" data-i18n="eyebrow">Tài chính cá nhân</p>
+        <h1 data-i18n="appTitle">Quản lý chi tiêu</h1>
+        <p class="subtitle" data-i18n="subtitle">Theo dõi thu nhập và chi tiêu của bạn.</p>
       </div>
-      <button id="theme-toggle" class="theme-toggle" type="button"
-        aria-label="Chuyển sang giao diện tối" aria-pressed="false">
-        <span id="theme-icon" aria-hidden="true">🌙</span>
-        <span id="theme-label">Giao diện tối</span>
-      </button>
+      <div class="header-actions">
+        <label class="language-control">
+          <span data-i18n="languageLabel">Ngôn ngữ</span>
+          <select id="language-select" aria-label="Ngôn ngữ" data-i18n-aria="languageLabel">
+            <option value="vi">Tiếng Việt</option>
+            <option value="en">English</option>
+          </select>
+        </label>
+        <button id="theme-toggle" class="theme-toggle" type="button"
+          aria-label="Chuyển sang giao diện tối" aria-pressed="false">
+          <span id="theme-icon" aria-hidden="true">🌙</span>
+          <span id="theme-label">Giao diện tối</span>
+        </button>
+      </div>
     </header>
 
-    <section class="summary" aria-label="Tổng quan tài chính">
+    <section class="summary" aria-label="Tổng quan tài chính" data-i18n-aria="summaryLabel">
       <article class="card income-card">
-        <h2>Tổng Thu</h2>
+        <h2 data-i18n="totalIncome">Tổng Thu</h2>
         <p id="total-income" class="amount">0 ₫</p>
       </article>
       <article class="card expense-card">
-        <h2>Tổng Chi</h2>
+        <h2 data-i18n="totalExpense">Tổng Chi</h2>
         <p id="total-expense" class="amount">0 ₫</p>
       </article>
       <article class="card balance-card">
-        <h2>Số dư hiện tại</h2>
+        <h2 data-i18n="balance">Số dư hiện tại</h2>
         <p id="current-balance" class="amount">0 ₫</p>
       </article>
     </section>
 
     <section class="panel chart-panel">
-      <h2>Tỷ lệ chi tiêu theo danh mục</h2>
-      <p class="chart-description">Biểu đồ chỉ tính các giao dịch Chi.</p>
+      <h2 data-i18n="chartTitle">Tỷ lệ chi tiêu theo danh mục</h2>
+      <p class="chart-description" data-i18n="chartDescription">Biểu đồ chỉ tính các giao dịch Chi.</p>
       <p id="chart-notice" class="notice" role="alert" hidden></p>
       <div class="chart-container">
         <div id="chart-visual" class="chart-visual">
           <canvas id="expense-chart" role="img"
-            aria-label="Biểu đồ tròn tỷ lệ chi tiêu theo danh mục"></canvas>
+            aria-label="Biểu đồ tròn tỷ lệ chi tiêu theo danh mục"
+            data-i18n-aria="chartAria"></canvas>
         </div>
-        <ul id="expense-legend" class="expense-legend" aria-label="Chú thích biểu đồ" hidden></ul>
-        <p id="chart-empty" class="empty-state chart-empty" hidden>Chưa có khoản chi để thống kê.</p>
+        <ul id="expense-legend" class="expense-legend" aria-label="Chú thích biểu đồ"
+          data-i18n-aria="chartLegendAria" hidden></ul>
+        <p id="chart-empty" class="empty-state chart-empty" hidden data-i18n="chartEmpty">
+          Chưa có khoản chi để thống kê.
+        </p>
       </div>
     </section>
 
     <section class="panel">
-      <h2>Thêm giao dịch</h2>
+      <h2 data-i18n="addTransaction">Thêm giao dịch</h2>
       <form id="transaction-form">
         <div class="form-grid">
           <label>
-            Tên khoản mục
+            <span data-i18n="itemName">Tên khoản mục</span>
             <input id="name" name="name" type="text" maxlength="100"
-              placeholder="Ví dụ: Ăn trưa" required>
+              placeholder="Ví dụ: Ăn trưa" data-i18n-placeholder="namePlaceholder" required>
           </label>
 
           <label>
-            Số tiền (VNĐ)
+            <span data-i18n="amount">Số tiền (VNĐ)</span>
             <input id="amount" name="amount" type="text" inputmode="numeric"
-              pattern="[0-9,]+" placeholder="Ví dụ: 3,000,000" required>
+              pattern="[0-9,]+" placeholder="Ví dụ: 3,000,000"
+              data-i18n-placeholder="amountPlaceholder" required>
           </label>
 
           <label>
-            Loại giao dịch
+            <span data-i18n="transactionType">Loại giao dịch</span>
             <select id="type" name="type" required>
-              <option value="expense">Chi</option>
-              <option value="income">Thu</option>
+              <option value="expense" data-i18n="expense">Chi</option>
+              <option value="income" data-i18n="income">Thu</option>
             </select>
           </label>
 
           <label>
-            Danh mục
+            <span data-i18n="category">Danh mục</span>
             <select id="category" name="category" required>
               <option value="expense_food">Ăn uống</option>
               <option value="expense_transport">Di chuyển / Xăng xe</option>
@@ -94,35 +108,39 @@
           </label>
 
           <label>
-            Ngày
+            <span data-i18n="date">Ngày</span>
             <input id="date" name="date" type="text" inputmode="numeric"
               pattern="[0-9]{2}/[0-9]{2}/[0-9]{4}" maxlength="10"
-              placeholder="DD/MM/YYYY" autocomplete="off" required>
+              placeholder="DD/MM/YYYY" data-i18n-placeholder="datePlaceholder"
+              autocomplete="off" required>
           </label>
         </div>
-        <button class="primary-button" type="submit">Thêm giao dịch</button>
+        <button class="primary-button" type="submit" data-i18n="addTransaction">
+          Thêm giao dịch
+        </button>
       </form>
     </section>
 
     <section class="panel">
       <div class="history-heading">
-        <h2>Lịch sử giao dịch</h2>
+        <h2 data-i18n="history">Lịch sử giao dịch</h2>
       </div>
       <div class="history-filters">
         <label for="search-input">
-          Tìm theo tên
-          <input id="search-input" type="search" placeholder="Nhập tên khoản mục">
+          <span data-i18n="searchByName">Tìm theo tên</span>
+          <input id="search-input" type="search" placeholder="Nhập tên khoản mục"
+            data-i18n-placeholder="searchPlaceholder">
         </label>
         <label for="type-filter">
-          Lọc theo loại
+          <span data-i18n="filterByType">Lọc theo loại</span>
           <select id="type-filter">
-            <option value="all">Tất cả</option>
-            <option value="income">Thu</option>
-            <option value="expense">Chi</option>
+            <option value="all" data-i18n="all">Tất cả</option>
+            <option value="income" data-i18n="income">Thu</option>
+            <option value="expense" data-i18n="expense">Chi</option>
           </select>
         </label>
         <label for="category-filter">
-          Lọc theo danh mục
+          <span data-i18n="filterByCategory">Lọc theo danh mục</span>
           <select id="category-filter">
             <option value="all">Tất cả danh mục</option>
           </select>
