@@ -33,6 +33,16 @@
       </div>
     </header>
 
+    <section class="report-controls" aria-label="Kỳ báo cáo" data-i18n-aria="reportPeriod">
+      <label for="report-month">
+        <span data-i18n="reportPeriod">Kỳ báo cáo (Tháng/Năm)</span>
+        <select id="report-month"></select>
+      </label>
+      <button id="export-report" class="secondary-button" type="button" data-i18n="exportReport">
+        Xuất báo cáo
+      </button>
+    </section>
+
     <section class="summary" aria-label="Tổng quan tài chính" data-i18n-aria="summaryLabel">
       <article class="card income-card">
         <h2 data-i18n="totalIncome">Tổng Thu</h2>
@@ -43,8 +53,14 @@
         <p id="total-expense" class="amount">0 ₫</p>
       </article>
       <article class="card balance-card">
-        <h2 data-i18n="balance">Số dư hiện tại</h2>
+        <h2 id="balance-heading" data-i18n="monthBalance">Số dư tháng</h2>
         <p id="current-balance" class="amount">0 ₫</p>
+        <p class="balance-cumulative">
+          <span id="cumulative-label" data-i18n="cumulativeBalance">
+            Số dư lũy kế đến hết tháng
+          </span>
+          <strong id="cumulative-balance">0 ₫</strong>
+        </p>
       </article>
     </section>
 
@@ -110,10 +126,7 @@
 
           <label>
             <span data-i18n="date">Ngày</span>
-            <input id="date" name="date" type="text" inputmode="numeric"
-              pattern="[0-9]{2}/[0-9]{2}/[0-9]{4}" maxlength="10"
-              placeholder="DD/MM/YYYY" data-i18n-placeholder="datePlaceholder"
-              autocomplete="off" required>
+            <input id="date" name="date" type="date" required>
           </label>
         </div>
         <button class="primary-button" type="submit" data-i18n="addTransaction">

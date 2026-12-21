@@ -11,6 +11,8 @@ const categoryInput = document.querySelector("#category");
 const dateInput = document.querySelector("#date");
 const list = document.querySelector("#transaction-list");
 const resetTransactionsButton = document.querySelector("#reset-transactions");
+const reportMonthSelect = document.querySelector("#report-month");
+const exportReportButton = document.querySelector("#export-report");
 const notice = document.querySelector("#notice");
 const searchInput = document.querySelector("#search-input");
 const typeFilter = document.querySelector("#type-filter");
@@ -77,7 +79,19 @@ const TRANSLATIONS = {
     totalIncome: "Tổng Thu",
     totalExpense: "Tổng Chi",
     balance: "Số dư hiện tại",
+    monthBalance: "Số dư tháng",
+    allMonthsBalance: "Số dư tất cả tháng",
+    cumulativeBalance: "Tổng số dư lũy kế đến hết tháng đang xem",
+    cumulativeAllMonths: "Tổng số dư lũy kế toàn bộ",
     summaryLabel: "Tổng quan tài chính",
+    reportPeriod: "Kỳ báo cáo (Tháng/Năm)",
+    allMonths: "Tất cả các tháng",
+    exportReport: "Xuất báo cáo tháng",
+    reportDate: "Ngày",
+    reportName: "Tên khoản mục",
+    reportType: "Loại",
+    reportCategory: "Danh mục",
+    reportAmount: "Số tiền (VNĐ)",
     chartTitle: "Tỷ lệ chi tiêu theo danh mục",
     chartDescription: "Biểu đồ chỉ tính các giao dịch Chi.",
     chartAria: "Biểu đồ tròn tỷ lệ chi tiêu theo danh mục",
@@ -144,7 +158,19 @@ const TRANSLATIONS = {
     totalIncome: "Total income",
     totalExpense: "Total expenses",
     balance: "Current balance",
+    monthBalance: "Monthly balance",
+    allMonthsBalance: "All-time balance",
+    cumulativeBalance: "Cumulative balance through the selected month",
+    cumulativeAllMonths: "Total cumulative balance",
     summaryLabel: "Financial summary",
+    reportPeriod: "Report period (Month/Year)",
+    allMonths: "All months",
+    exportReport: "Export report",
+    reportDate: "Date",
+    reportName: "Item name",
+    reportType: "Type",
+    reportCategory: "Category",
+    reportAmount: "Amount (VND)",
     chartTitle: "Expenses by category",
     chartDescription: "This chart includes expenses only.",
     chartAria: "Doughnut chart of expenses by category",
@@ -286,50 +312,23 @@ function formatAmountInput() {
   amountInput.setSelectionRange(nextCursorPosition, nextCursorPosition);
 }
 
-function formatDateInput() {
-  const value = dateInput.value;
-  const cursorPosition = dateInput.selectionStart ?? value.length;
-  const digitsBeforeCursor = value.slice(0, cursorPosition).replace(/\D/g, "").length;
-  const digits = value.replace(/\D/g, "").slice(0, 8);
-  let formatted = digits.slice(0, 2);
-
-  if (digits.length > 2) formatted += `/${digits.slice(2, 4)}`;
-  if (digits.length > 4) formatted += `/${digits.slice(4, 8)}`;
-
-  dateInput.value = formatted;
-
-  let nextCursorPosition = 0;
-  let digitsSeen = 0;
-  while (nextCursorPosition < formatted.length && digitsSeen < digitsBeforeCursor) {
-    if (/\d/.test(formatted[nextCursorPosition])) digitsSeen++;
-    nextCursorPosition++;
-  }
-  dateInput.setSelectionRange(nextCursorPosition, nextCursorPosition);
-}
-
 function formatISODate(isoDate) {
   const [year, month, day] = isoDate.split("-");
   return `${day}/${month}/${year}`;
 }
 
-function parseDateInput(value) {
-  const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(value);
-  if (!match) return null;
+function isValidISODate(value) {
+  if (typeof value !== "string") return false;
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) return false;
 
-  const [, day, month, year] = match;
-  const parsedDate = new Date(0);
-  parsedDate.setHours(0, 0, 0, 0);
-  parsedDate.setFullYear(Number(year), Number(month) - 1, Number(day));
-
-  if (
-    parsedDate.getFullYear() !== Number(year) ||
-    parsedDate.getMonth() !== Number(month) - 1 ||
-    parsedDate.getDate() !== Number(day)
-  ) {
-    return null;
-  }
-
-  return `${year}-${month}-${day}`;
+  const [, year, month, day] = match;
+  const date = new Date(0);
+  date.setUTCHours(0, 0, 0, 0);
+  date.setUTCFullYear(Number(year), Number(month) - 1, Number(day));
+  return date.getUTCFullYear() === Number(year) &&
+    date.getUTCMonth() === Number(month) - 1 &&
+    date.getUTCDate() === Number(day);
 }
 
 function loadTransactions() {
@@ -369,7 +368,7 @@ function loadTransactions() {
       Number.isFinite(item.amount) &&
       item.amount > 0 &&
       (item.type === "income" || item.type === "expense") &&
-      typeof item.date === "string"
+      (item.date === undefined || isValidISODate(item.date))
   );
 
   if (validTransactions.length !== parsed.length) {
@@ -388,6 +387,7 @@ function loadTransactions() {
 
   return validTransactions.map((item) => ({
       ...item,
+      date: item.date || getLocalDate(),
       category: CATEGORY_LABELS[item.category]
         ? item.category
         : item.type === "income" ? "income_other" : "expense_other",
@@ -422,18 +422,75 @@ function saveTransactions(nextTransactions) {
   }
 }
 
+function getReportTransactions() {
+  if (reportMonth === "all") return transactions;
+  return transactions.filter((item) => item.date.slice(0, 7) === reportMonth);
+}
+
+function updateReportMonthOptions() {
+  const selectedMonth = reportMonthSelect.value || reportMonth;
+  const monthNumbers = [
+    getCurrentMonth(),
+    ...transactions.map((item) => item.date.slice(0, 7)),
+    ...(selectedMonth !== "all" ? [selectedMonth] : []),
+  ].map((month) => {
+    const [year, monthNumber] = month.split("-").map(Number);
+    return year * 12 + monthNumber - 1;
+  });
+  const earliest = Math.min(...monthNumbers);
+  const latest = Math.max(...monthNumbers);
+  const months = [];
+
+  for (let monthNumber = latest; monthNumber >= earliest; monthNumber--) {
+    const year = Math.floor(monthNumber / 12);
+    const month = monthNumber % 12 + 1;
+    months.push(`${String(year).padStart(4, "0")}-${String(month).padStart(2, "0")}`);
+  }
+
+  reportMonthSelect.replaceChildren(new Option(t("allMonths"), "all"));
+  for (const month of months) {
+    const [year, monthNumber] = month.split("-").map(Number);
+    const option = new Option(
+      new Intl.DateTimeFormat(currentLanguage === "en" ? "en-US" : "vi-VN", {
+        month: "long",
+        year: "numeric",
+      }).format(new Date(year, monthNumber - 1, 1)),
+      month
+    );
+    reportMonthSelect.append(option);
+  }
+
+  reportMonth = selectedMonth === "all" || months.includes(selectedMonth)
+    ? selectedMonth
+    : getCurrentMonth();
+  reportMonthSelect.value = reportMonth;
+}
+
 function renderSummary() {
-  const income = transactions
+  const reportTransactions = getReportTransactions();
+  const income = reportTransactions
     .filter((item) => item.type === "income")
     .reduce((sum, item) => sum + item.amount, 0);
 
-  const expense = transactions
+  const expense = reportTransactions
     .filter((item) => item.type === "expense")
     .reduce((sum, item) => sum + item.amount, 0);
+
+  const cumulativeBalance = transactions
+    .filter((item) => reportMonth === "all" || item.date.slice(0, 7) <= reportMonth)
+    .reduce((balance, item) =>
+      balance + (item.type === "income" ? item.amount : -item.amount), 0);
 
   document.querySelector("#total-income").textContent = moneyFormatter.format(income);
   document.querySelector("#total-expense").textContent = moneyFormatter.format(expense);
   document.querySelector("#current-balance").textContent = moneyFormatter.format(income - expense);
+  document.querySelector("#cumulative-balance").textContent = moneyFormatter.format(cumulativeBalance);
+  document.querySelector("#balance-heading").textContent = t(
+    reportMonth === "all" ? "allMonthsBalance" : "monthBalance"
+  );
+  document.querySelector("#cumulative-label").textContent = t(
+    reportMonth === "all" ? "cumulativeAllMonths" : "cumulativeBalance"
+  );
 }
 
 function renderExpenseChart() {
@@ -448,10 +505,11 @@ function renderExpenseChart() {
 
   chartNotice.hidden = true;
 
+  const reportTransactions = getReportTransactions();
   const expenses = EXPENSE_CATEGORIES
     .map((category) => ({
       ...category,
-      amount: transactions
+      amount: reportTransactions
         .filter((item) => item.type === "expense" && getExpenseCategoryId(item) === category.id)
         .reduce((sum, item) => sum + item.amount, 0),
     }))
@@ -634,7 +692,7 @@ function updateCategoryFilter() {
   for (const group of groups) {
     const legacyOptions = group.type === "income"
       ? [...new Set(
-        transactions
+        getReportTransactions()
           .filter((item) => item.type === group.type && LEGACY_CATEGORIES[item.category])
           .map((item) => item.category)
       )].map((id) => ({
@@ -732,6 +790,7 @@ function applyLanguage(language) {
 
   if (activeAmountErrorKey) showAmountError(activeAmountErrorKey);
   applyTheme(document.documentElement.dataset.theme === "dark" ? "dark" : "light");
+  updateReportMonthOptions();
   populateTransactionCategories();
   updateCategoryFilter();
   if (activeNoticeKey) showNotice(activeNoticeKey);
@@ -741,7 +800,8 @@ function applyLanguage(language) {
 function renderTransactions() {
   list.replaceChildren();
 
-  if (transactions.length === 0) {
+  const reportTransactions = getReportTransactions();
+  if (reportTransactions.length === 0) {
     const empty = document.createElement("p");
     empty.className = "empty-state";
     empty.textContent = t("noTransactions");
@@ -752,7 +812,7 @@ function renderTransactions() {
   const searchTerm = searchInput.value.trim().toLocaleLowerCase(currentLanguage);
   const selectedType = typeFilter.value;
   const selectedCategory = categoryFilter.value;
-  const filtered = transactions.filter((item) =>
+  const filtered = reportTransactions.filter((item) =>
     item.name.toLocaleLowerCase(currentLanguage).includes(searchTerm) &&
     (selectedType === "all" || item.type === selectedType) &&
     (selectedCategory === "all" ||
@@ -814,6 +874,47 @@ function render() {
   renderTransactions();
 }
 
+function exportReport() {
+  const reportTransactions = getReportTransactions();
+  const income = reportTransactions
+    .filter((item) => item.type === "income")
+    .reduce((sum, item) => sum + item.amount, 0);
+  const expense = reportTransactions
+    .filter((item) => item.type === "expense")
+    .reduce((sum, item) => sum + item.amount, 0);
+  const cumulativeBalance = transactions
+    .filter((item) => reportMonth === "all" || item.date.slice(0, 7) <= reportMonth)
+    .reduce((balance, item) =>
+      balance + (item.type === "income" ? item.amount : -item.amount), 0);
+  const escapeCsv = (value) => `"${String(value).replace(/"/g, '""')}"`;
+  const rows = [
+    [t("reportPeriod"), reportMonthSelect.selectedOptions[0].textContent],
+    [t("totalIncome"), income],
+    [t("totalExpense"), expense],
+    [t(reportMonth === "all" ? "allMonthsBalance" : "monthBalance"), income - expense],
+    [t(reportMonth === "all" ? "cumulativeAllMonths" : "cumulativeBalance"), cumulativeBalance],
+    [],
+    [t("reportDate"), t("reportName"), t("reportType"), t("reportCategory"), t("reportAmount")],
+    ...reportTransactions.map((transaction) => [
+      transaction.date,
+      transaction.name,
+      t(transaction.type),
+      getTransactionCategoryLabel(transaction),
+      transaction.amount,
+    ]),
+  ];
+  const csv = `\uFEFF${rows.map((row) => row.map(escapeCsv).join(",")).join("\r\n")}`;
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `expense-report-${reportMonth}.csv`;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 0);
+}
+
 function createId() {
   if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
     return crypto.randomUUID();
@@ -826,20 +927,13 @@ form.addEventListener("submit", (event) => {
 
   if (!form.reportValidity()) return;
 
-  const transactionDate = parseDateInput(dateInput.value);
-  if (!transactionDate) {
-    dateInput.setCustomValidity(t("invalidDate"));
-    dateInput.reportValidity();
-    return;
-  }
-
   const transaction = {
     id: createId(),
     name: nameInput.value.trim(),
     amount: Number(amountInput.value.replace(/,/g, "")),
     type: typeInput.value,
     category: categoryInput.value,
-    date: transactionDate,
+    date: dateInput.value,
   };
 
   if (!transaction.name) {
@@ -861,7 +955,10 @@ form.addEventListener("submit", (event) => {
   transactions = nextTransactions;
   form.reset();
   populateTransactionCategories();
-  dateInput.value = formatISODate(getLocalDate());
+  dateInput.value = getLocalDate();
+  updateReportMonthOptions();
+  reportMonthSelect.value = reportMonth;
+  updateCategoryFilter();
   render();
   nameInput.focus();
 });
@@ -872,10 +969,6 @@ amountInput.addEventListener("input", () => {
   if (Number.isSafeInteger(amount) && amount > 0) showAmountError("");
 });
 nameInput.addEventListener("input", () => nameInput.setCustomValidity(""));
-dateInput.addEventListener("input", () => {
-  dateInput.setCustomValidity("");
-  formatDateInput();
-});
 
 list.addEventListener("click", (event) => {
   const button = event.target.closest("button[data-id]");
@@ -886,6 +979,8 @@ list.addEventListener("click", (event) => {
   if (!saveTransactions(nextTransactions)) return;
 
   transactions = nextTransactions;
+  updateReportMonthOptions();
+  updateCategoryFilter();
   render();
 });
 
@@ -897,6 +992,7 @@ resetTransactionsButton.addEventListener("click", () => {
   searchInput.value = "";
   typeFilter.value = "all";
   categoryFilter.value = "all";
+  updateReportMonthOptions();
   updateCategoryFilter();
   render();
 });
@@ -905,9 +1001,17 @@ window.addEventListener("storage", (event) => {
   if (event.key !== STORAGE_KEY && event.key !== null) return;
 
   transactions = loadTransactions();
+  updateReportMonthOptions();
   updateCategoryFilter();
   render();
 });
+
+reportMonthSelect.addEventListener("change", () => {
+  reportMonth = reportMonthSelect.value;
+  updateCategoryFilter();
+  render();
+});
+exportReportButton.addEventListener("click", exportReport);
 
 searchInput.addEventListener("input", renderTransactions);
 typeInput.addEventListener("change", populateTransactionCategories);
@@ -946,12 +1050,18 @@ function getLocalDate() {
   return new Date(now.getTime() - offset).toISOString().slice(0, 10);
 }
 
+function getCurrentMonth() {
+  return getLocalDate().slice(0, 7);
+}
+
 let transactions = loadTransactions();
 let expenseChart = null;
+let reportMonth = getCurrentMonth();
 currentLanguage = loadLanguage();
+updateReportMonthOptions();
 populateTransactionCategories();
 updateCategoryFilter();
 applyTheme(loadTheme());
 applyLanguage(currentLanguage);
-dateInput.value = formatISODate(getLocalDate());
+dateInput.value = getLocalDate();
 render();
