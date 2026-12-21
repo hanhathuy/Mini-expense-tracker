@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f5f7fb">
+  <title>Quản lý chi tiêu cá nhân</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <main class="container">
+    <header class="page-header">
+      <div class="header-copy">
+        <p class="eyebrow">Tài chính cá nhân</p>
+        <h1>Quản lý chi tiêu</h1>
+        <p class="subtitle">Theo dõi thu nhập và chi tiêu của bạn.</p>
+      </div>
+      <button id="theme-toggle" class="theme-toggle" type="button"
+        aria-label="Chuyển sang giao diện tối" aria-pressed="false">
+        <span id="theme-icon" aria-hidden="true">🌙</span>
+        <span id="theme-label">Giao diện tối</span>
+      </button>
+    </header>
+
+    <section class="summary" aria-label="Tổng quan tài chính">
+      <article class="card income-card">
+        <h2>Tổng Thu</h2>
+        <p id="total-income" class="amount">0 ₫</p>
+      </article>
+      <article class="card expense-card">
+        <h2>Tổng Chi</h2>
+        <p id="total-expense" class="amount">0 ₫</p>
+      </article>
+      <article class="card balance-card">
+        <h2>Số dư hiện tại</h2>
+        <p id="current-balance" class="amount">0 ₫</p>
+      </article>
+    </section>
+
+    <section class="panel chart-panel">
+      <h2>Tỷ lệ chi tiêu theo danh mục</h2>
+      <p class="chart-description">Biểu đồ chỉ tính các giao dịch Chi.</p>
+      <p id="chart-notice" class="notice" role="alert" hidden></p>
+      <div class="chart-container">
+        <div id="chart-visual" class="chart-visual">
+          <canvas id="expense-chart" role="img"
+            aria-label="Biểu đồ tròn tỷ lệ chi tiêu theo danh mục"></canvas>
+        </div>
+        <ul id="expense-legend" class="expense-legend" aria-label="Chú thích biểu đồ" hidden></ul>
+        <p id="chart-empty" class="empty-state chart-empty" hidden>Chưa có khoản chi để thống kê.</p>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Thêm giao dịch</h2>
+      <form id="transaction-form">
+        <div class="form-grid">
+          <label>
+            Tên khoản mục
+            <input id="name" name="name" type="text" maxlength="100"
+              placeholder="Ví dụ: Ăn trưa" required>
+          </label>
+
+          <label>
+            Số tiền (VNĐ)
+            <input id="amount" name="amount" type="text" inputmode="numeric"
+              pattern="[0-9,]+" placeholder="Ví dụ: 3,000,000" required>
+          </label>
+
+          <label>
+            Loại giao dịch
+            <select id="type" name="type" required>
+              <option value="expense">Chi</option>
+              <option value="income">Thu</option>
+            </select>
+          </label>
+
+          <label>
+            Danh mục
+            <select id="category" name="category" required>
+              <option value="expense_food">Ăn uống</option>
+              <option value="expense_transport">Di chuyển / Xăng xe</option>
+              <option value="expense_shopping">Mua sắm</option>
+              <option value="expense_education">Học tập / Sách vở</option>
+              <option value="expense_entertainment">Giải trí / Du lịch</option>
+              <option value="expense_health">Sức khỏe / Y tế</option>
+              <option value="expense_gifts">Quà tặng</option>
+              <option value="expense_investment">Đầu tư</option>
+              <option value="expense_savings">Tiết kiệm</option>
+              <option value="expense_other">Chi phí khác</option>
+            </select>
+          </label>
+
+          <label>
+            Ngày
+            <input id="date" name="date" type="text" inputmode="numeric"
+              pattern="[0-9]{2}/[0-9]{2}/[0-9]{4}" maxlength="10"
+              placeholder="DD/MM/YYYY" autocomplete="off" required>
+          </label>
+        </div>
+        <button class="primary-button" type="submit">Thêm giao dịch</button>
+      </form>
+    </section>
+
+    <section class="panel">
+      <div class="history-heading">
+        <h2>Lịch sử giao dịch</h2>
+      </div>
+      <div class="history-filters">
+        <label for="search-input">
+          Tìm theo tên
+          <input id="search-input" type="search" placeholder="Nhập tên khoản mục">
+        </label>
+        <label for="type-filter">
+          Lọc theo loại
+          <select id="type-filter">
+            <option value="all">Tất cả</option>
+            <option value="income">Thu</option>
+            <option value="expense">Chi</option>
+          </select>
+        </label>
+        <label for="category-filter">
+          Lọc theo danh mục
+          <select id="category-filter">
+            <option value="all">Tất cả danh mục</option>
+          </select>
+        </label>
+      </div>
+      <p id="notice" class="notice" role="alert" hidden></p>
+      <div id="transaction-list" class="transaction-list"></div>
+    </section>
+  </main>
+</body>
+</html>
