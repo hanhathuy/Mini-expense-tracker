@@ -1,14 +1,16 @@
 const { app, BrowserWindow } = require("electron");
 const path = require("node:path");
 
+if (process.platform === "win32") {
+  app.setAppUserModelId("com.miniexpensetracker.app");
+}
+
 function createWindow() {
   const window = new BrowserWindow({
     width: 1100,
     height: 760,
     autoHideMenuBar: true,
-    icon: app.isPackaged
-      ? path.join(process.resourcesPath, "app.ico")
-      : path.join(__dirname, "icons", "app.ico"),
+    icon: path.join(__dirname, "icons", "icon.ico"),
     webPreferences: {
       contextIsolation: true,
       nodeIntegration: false,
