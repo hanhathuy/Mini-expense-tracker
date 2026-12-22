@@ -47,11 +47,13 @@ const {
   categoryFilter,
   themeToggle,
   languageSelect,
+  installButton,
 } = elements;
 
 let transactions = loadTransactions(showNotice);
 let reportMonth = getCurrentMonth();
 let currentLanguage = loadLanguage(showNotice);
+let deferredInstallPrompt = null;
 
 function refreshTransactionControls() {
   reportMonth = updateReportMonthOptions(transactions, reportMonth);
@@ -219,9 +221,39 @@ languageSelect.addEventListener("change", () => {
   saveLanguage(currentLanguage, showNotice);
 });
 
+window.addEventListener("beforeinstallprompt", (event) => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+  installButton.style.display = "inline-flex";
+});
+
+installButton.addEventListener("click", async () => {
+  if (!deferredInstallPrompt) return;
+
+  const installPrompt = deferredInstallPrompt;
+  deferredInstallPrompt = null;
+  installButton.style.display = "none";
+  try {
+    await installPrompt.prompt();
+    await installPrompt.userChoice;
+  } catch (error) {
+    console.error("Không thể mở lời nhắc cài đặt ứng dụng:", error);
+  }
+});
+
+window.addEventListener("appinstalled", () => {
+  deferredInstallPrompt = null;
+  installButton.style.display = "none";
+});
+
 applyTranslations(currentLanguage);
 populateTransactionCategories();
 refreshTransactionControls();
 applyTheme(loadTheme(showNotice));
 dateInput.value = getLocalDate();
 render();
+
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("./sw.js")
+    .catch((error) => console.error("Không thể đăng ký Service Worker:", error));
+}

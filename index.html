@@ -3,8 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#fff9e6">
+  <meta name="theme-color" content="#2563eb">
   <title data-i18n="pageTitle">Quản lý chi tiêu cá nhân</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
   <link rel="stylesheet" href="style.css">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script type="module" src="js/main.js"></script>
@@ -16,6 +18,8 @@
         <p class="eyebrow" data-i18n="eyebrow">Tài chính cá nhân</p>
         <h1 data-i18n="appTitle">Quản lý chi tiêu</h1>
         <p class="subtitle" data-i18n="subtitle">Theo dõi thu nhập và chi tiêu của bạn.</p>
+        <button id="installBtn" class="secondary-button install-button" type="button"
+          style="display: none;" data-i18n="installApp">Cài đặt App</button>
       </div>
       <div class="header-actions">
         <label class="language-control">

@@ -34,6 +34,7 @@ export const elements = {
   themeIcon: document.querySelector("#theme-icon"),
   themeLabel: document.querySelector("#theme-label"),
   languageSelect: document.querySelector("#language-select"),
+  installButton: document.querySelector("#installBtn"),
 };
 
 let currentLanguage = "vi";
@@ -106,7 +107,7 @@ export function applyTheme(theme) {
     ? t(currentLanguage, "lightTheme")
     : t(currentLanguage, "darkTheme");
   document.querySelector('meta[name="theme-color"]').content =
-    isDark ? "#111827" : "#fff9e6";
+    isDark ? "#111827" : "#2563eb";
 }
 
 export function updateReportMonthOptions(transactions, selectedMonth) {

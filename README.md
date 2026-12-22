@@ -18,6 +18,7 @@ The app works like a simple monthly ledger. Users can record income and expenses
 - Switch between Vietnamese and English, or between light and dark themes.
 - Save transactions and preferences in `localStorage`, with recovery for malformed transaction data.
 - Synchronize transaction changes across open tabs.
+- Install the app as a PWA and use its cached core files offline.
 - Use a responsive layout on desktop and mobile.
 
 ## Built With
