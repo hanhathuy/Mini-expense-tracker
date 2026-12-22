@@ -1,4 +1,4 @@
-const CACHE_NAME = "mini-expense-tracker-v1";
+const CACHE_NAME = "mini-expense-tracker-v2";
 const CORE_ASSETS = [
   "./",
   "./index.html",
