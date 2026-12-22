@@ -1,0 +1,59 @@
+{
+  "name": "mini-expense-tracker",
+  "version": "1.0.0",
+  "description": "This is a personal project I built as a second-year university student to practice **vibe coding** and strengthen my front-end development skills. I used **GitHub Copilot** as an AI coding assistant during development, while learning how to turn an idea into a useful web application.",
+  "main": "main.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "electron .",
+    "dist": "electron-builder"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hanhathuy/Mini-expense-tracker.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/hanhathuy/Mini-expense-tracker/issues"
+  },
+  "homepage": "https://github.com/hanhathuy/Mini-expense-tracker#readme",
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.miniexpensetracker.app",
+    "productName": "Mini Expense Tracker",
+    "extraResources": [
+      {
+        "from": "icons/app.ico",
+        "to": "app.ico"
+      }
+    ],
+    "files": [
+      "main.js",
+      "index.html",
+      "style.css",
+      "manifest.json",
+      "sw.js",
+      "js/**/*",
+      "icons/**/*",
+      "package.json"
+    ],
+    "win": {
+      "icon": "icons/app.ico",
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": false,
+      "createDesktopShortcut": true,
+      "runAfterFinish": true,
+      "installerIcon": "icons/app.ico",
+      "uninstallerIcon": "icons/app.ico",
+      "installerHeaderIcon": "icons/app.ico"
+    }
+  }
+}
