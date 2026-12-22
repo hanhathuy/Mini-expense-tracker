@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#f5f7fb">
+  <meta name="theme-color" content="#fff9e6">
   <title data-i18n="pageTitle">Quản lý chi tiêu cá nhân</title>
   <link rel="stylesheet" href="style.css">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <script src="script.js" defer></script>
+  <script type="module" src="js/main.js"></script>
 </head>
 <body>
   <main class="container">
@@ -46,20 +46,20 @@
     <section class="summary" aria-label="Tổng quan tài chính" data-i18n-aria="summaryLabel">
       <article class="card income-card">
         <h2 data-i18n="totalIncome">Tổng Thu</h2>
-        <p id="total-income" class="amount">0 ₫</p>
+        <p id="total-income" class="amount">0 đ</p>
       </article>
       <article class="card expense-card">
         <h2 data-i18n="totalExpense">Tổng Chi</h2>
-        <p id="total-expense" class="amount">0 ₫</p>
+        <p id="total-expense" class="amount">0 đ</p>
       </article>
       <article class="card balance-card">
         <h2 id="balance-heading" data-i18n="monthBalance">Số dư tháng</h2>
-        <p id="current-balance" class="amount">0 ₫</p>
+        <p id="current-balance" class="amount">0 đ</p>
         <p class="balance-cumulative">
           <span id="cumulative-label" data-i18n="cumulativeBalance">
             Số dư lũy kế đến hết tháng
           </span>
-          <strong id="cumulative-balance">0 ₫</strong>
+          <strong id="cumulative-balance">0 đ</strong>
         </p>
       </article>
     </section>

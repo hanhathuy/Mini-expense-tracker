@@ -1,11 +1,11 @@
 :root {
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family: "Times New Roman", Times, serif;
   color-scheme: light;
   color: var(--text);
-  background: var(--page-bg);
+  background-color: var(--page-bg);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
-  --page-bg: #f5f7fb;
+  --page-bg: #fff9e6;
   --surface: #ffffff;
   --text: #172033;
   --text-muted: #687386;
@@ -14,14 +14,10 @@
   --field-border: #dce1ea;
   --field-bg: #ffffff;
   --row-border: #edf0f5;
-  --shadow: 0 6px 24px rgb(23 32 51 / 4%);
-  --focus-ring: rgb(83 104 216 / 25%);
-  --income: #16834a;
-  --expense: #d34b4b;
-  --balance: #4359c7;
-  --delete-text: #b83232;
-  --delete-bg: #fff0f0;
-  --delete-hover: #ffe2e2;
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --focus-ring: rgb(37 99 235 / 22%);
+  --shadow: none;
 }
 
 :root[data-theme="dark"] {
@@ -35,14 +31,18 @@
   --field-border: #4b5563;
   --field-bg: #111827;
   --row-border: #374151;
-  --shadow: 0 6px 24px rgb(0 0 0 / 20%);
-  --focus-ring: rgb(129 140 248 / 40%);
-  --income: #4ade80;
-  --expense: #f87171;
-  --balance: #a5b4fc;
-  --delete-text: #fca5a5;
-  --delete-bg: #3a2024;
-  --delete-hover: #4d252b;
+  --shadow: none;
+  --accent: #60a5fa;
+  --accent-hover: #93c5fd;
+  --focus-ring: rgb(96 165 250 / 35%);
+}
+
+:root[data-theme="dark"] body {
+  background-image: none;
+}
+
+:root[data-theme="dark"] .primary-button {
+  color: #111827;
 }
 
 * {
@@ -52,6 +52,12 @@
 body {
   margin: 0;
   min-width: 320px;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 31px,
+    rgb(148 163 184 / 16%) 32px
+  );
 }
 
 .container {
@@ -98,7 +104,7 @@ body {
   margin-top: 0;
   padding: 9px 14px;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 0;
   color: var(--text);
   background: var(--surface);
   font: inherit;
@@ -113,7 +119,7 @@ body {
 
 .eyebrow {
   margin: 0 0 8px;
-  color: #5368d8;
+  color: var(--accent);
   font-size: 0.85rem;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -144,7 +150,7 @@ h1 {
   margin-bottom: 20px;
   padding: 16px;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 0;
   background: var(--surface);
 }
 
@@ -162,7 +168,7 @@ h1 {
 }
 
 .balance-cumulative strong {
-  color: var(--balance);
+  color: var(--text);
   font-size: 0.95rem;
   font-weight: 700;
   overflow-wrap: anywhere;
@@ -178,7 +184,7 @@ h1 {
 .card,
 .panel {
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: 0;
   background: var(--surface);
   box-shadow: var(--shadow);
 }
@@ -198,19 +204,8 @@ h1 {
   margin-bottom: 0;
   font-size: clamp(1.2rem, 3vw, 1.65rem);
   font-weight: 750;
+  font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
-}
-
-.income-card .amount {
-  color: var(--income);
-}
-
-.expense-card .amount {
-  color: var(--expense);
-}
-
-.balance-card .amount {
-  color: var(--balance);
 }
 
 .panel {
@@ -325,7 +320,7 @@ label {
 }
 
 .field-error {
-  color: var(--delete-text);
+  color: var(--accent);
   font-size: 0.85rem;
   font-weight: 500;
 }
@@ -340,10 +335,14 @@ select {
   min-height: 44px;
   padding: 10px 12px;
   border: 1px solid var(--field-border);
-  border-radius: 8px;
+  border-radius: 0;
   color: var(--text);
   background: var(--field-bg);
   font: inherit;
+}
+
+#amount {
+  font-variant-numeric: tabular-nums;
 }
 
 input:focus,
@@ -358,7 +357,7 @@ button:focus-visible {
   min-height: 40px;
   padding: 9px 14px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 0;
   font: inherit;
   font-weight: 650;
   cursor: pointer;
@@ -366,18 +365,18 @@ button:focus-visible {
 
 .primary-button {
   color: #fff;
-  background: #5368d8;
+  background: var(--accent);
 }
 
 .primary-button:hover {
-  background: #4055c4;
+  background: var(--accent-hover);
 }
 
 .secondary-button {
   min-height: 44px;
   padding: 9px 14px;
   border: 1px solid var(--field-border);
-  border-radius: 8px;
+  border-radius: 0;
   color: var(--text);
   background: var(--surface);
   font: inherit;
@@ -437,29 +436,28 @@ button:focus-visible {
 }
 
 .transaction-amount {
+  color: var(--text);
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
-.transaction-amount.income {
-  color: var(--income);
-}
-
-.transaction-amount.expense {
-  color: var(--expense);
-}
-
 .delete-button {
-  color: var(--delete-text);
-  background: var(--delete-bg);
+  border: 1px solid var(--field-border);
+  color: var(--text-secondary);
+  background: var(--surface);
+}
+
+.delete-button:hover {
+  background: var(--page-bg);
 }
 
 .reset-button {
   min-height: 40px;
   padding: 8px 12px;
-  border: 1px solid var(--delete-text);
-  border-radius: 8px;
-  color: var(--delete-text);
+  border: 1px solid var(--field-border);
+  border-radius: 0;
+  color: var(--text-secondary);
   background: transparent;
   font: inherit;
   font-size: 0.9rem;
@@ -468,11 +466,7 @@ button:focus-visible {
 }
 
 .reset-button:hover {
-  background: var(--delete-bg);
-}
-
-.delete-button:hover {
-  background: var(--delete-hover);
+  background: var(--page-bg);
 }
 
 .empty-state {
@@ -484,7 +478,7 @@ button:focus-visible {
 
 .notice {
   margin: 14px 0;
-  color: var(--delete-text);
+  color: var(--accent);
 }
 
 @media (max-width: 640px) {

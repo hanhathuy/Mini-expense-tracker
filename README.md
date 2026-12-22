@@ -1,20 +1,23 @@
 # Personal Expense Tracker
 
-This is a personal project I built as a second-year university student to practice **vibe coding** and strengthen my front-end development skills. I used **GitHub Copilot** as an AI coding assistant during development, while learning how to shape an idea into a working web application.
+This is a personal project I built as a second-year university student to practice **vibe coding** and strengthen my front-end development skills. I used **GitHub Copilot** as an AI coding assistant during development, while learning how to turn an idea into a useful web application.
 
 ## About the Project
 
-The app helps users record personal income and expenses, review their transaction history, and get a quick overview of their finances. It is built with plain HTML, CSS, and JavaScript, and stores data in the browser so it does not need a backend.
+The app works like a simple monthly ledger. Users can record income and expenses, review their finances for a selected month, and export a report. It is built with plain HTML, CSS, and JavaScript. Transaction data is stored in the browser, so no backend is needed.
 
 ## Features
 
-- Add and delete income or expense transactions.
+- Add and delete income or expense transactions, including a transaction date.
 - Choose from separate categories for income and expenses.
-- View total income, total expenses, and current balance.
-- Explore spending by category with a Doughnut chart.
-- Search transactions by name and filter by type or category.
+- Select a reporting month or view all months.
+- View monthly income, expenses, balance, and cumulative balance through the selected month.
+- Explore spending for the selected period with a Doughnut chart.
+- Search transactions by name and filter by income/expense type or category.
+- Export a CSV report for the selected month or all months.
 - Switch between Vietnamese and English, or between light and dark themes.
-- Keep transactions and preferences saved in `localStorage`.
+- Save transactions and preferences in `localStorage`, with recovery for malformed transaction data.
+- Synchronize transaction changes across open tabs.
 - Use a responsive layout on desktop and mobile.
 
 ## Built With
@@ -27,7 +30,7 @@ The app helps users record personal income and expenses, review their transactio
 ## Run Locally
 
 1. Download or clone this repository.
-2. Open `index.html` in a web browser.
+2. Serve the project root with VS Code Live Server, or deploy it to GitHub Pages.
 3. Keep an internet connection available so Chart.js can load from its CDN.
 
-No installation or backend setup is required.
+The app uses native browser ES modules, so opening `index.html` directly with a `file://` URL is not supported. No build step or backend setup is required.
